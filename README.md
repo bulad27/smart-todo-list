@@ -43,4 +43,4 @@ Each suggestion has three choices: accept, modify (pick a different task, time, 
 
 ## Group members
 
-- (add names here)
+- (Enerio, Calo, Galendez, Pepito, Tuazon)
