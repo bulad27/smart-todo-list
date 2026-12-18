@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SmartDo – Smart To-Do List</title>
+<style>
+:root{--bg:#f4f6f8;--card:#fff;--tx:#1b2430;--mu:#5d6b7a;--ac:#2f4fbf;--ac2:#e8edfc;--ok:#2b8a3e;--no:#c92a2a;--bd:#dde3ea}
+body.flex{--ac:#0b7a62;--ac2:#e0f5ef}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 Georgia,'Times New Roman',serif;background:var(--bg);color:var(--tx)}
+h1,h2,h3,button,input,select,label,.meta{font-family:system-ui,-apple-system,'Segoe UI',sans-serif}
+header{background:var(--ac);color:#fff;padding:12px 18px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+header h1{margin:0;font-size:20px}
+header select{padding:7px 10px;border-radius:6px;border:0;font-size:14px}
+main{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px;padding:16px;max-width:1150px;margin:auto}
+@media(max-width:820px){main{grid-template-columns:1fr}}
+section{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:14px 16px;margin-bottom:16px}
+h2{font-size:16px;margin:0 0 10px}h3{font-size:14px;margin:12px 0 6px;color:var(--mu)}
+form{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+form .w{grid-column:1/3}
+label{font-size:12px;color:var(--mu);display:flex;flex-direction:column;gap:2px}
+input,select{padding:8px;border:1px solid var(--bd);border-radius:6px;font-size:14px}
+button{border:1px solid var(--bd);background:#fff;border-radius:6px;padding:6px 11px;cursor:pointer;font-size:13px}
+button.p{background:var(--ac);color:#fff;border-color:var(--ac)}
+button.ok{background:var(--ok);color:#fff;border-color:var(--ok)}
+button.no{color:var(--no)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #f59f00;outline-offset:1px}
+.task{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px solid var(--bd)}
+.task:first-of-type{border-top:0}
+.task.done .t{text-decoration:line-through;color:var(--mu)}
+.task .b{flex:1}.meta{font-size:12px;color:var(--mu)}
+.tag{display:inline-block;font-size:11px;padding:1px 7px;border-radius:9px;background:var(--ac2);color:var(--ac);margin-right:4px;font-family:system-ui,sans-serif}
+.tag.red{background:#ffe3e3;color:var(--no)}
+.acts{display:flex;gap:4px}
+.sug{border:1px dashed var(--ac);background:var(--ac2);border-radius:8px;padding:10px;margin-bottom:8px}
+.sug .acts{margin-top:8px}
+.bar{height:8px;background:var(--bd);border-radius:5px;overflow:hidden;margin:6px 0}.bar i{display:block;height:100%;background:var(--ok)}
+.wk{display:flex;gap:6px;align-items:flex-end;height:70px;margin:8px 0}
+.wk div{flex:1;background:var(--ac);border-radius:3px 3px 0 0;min-height:2px;position:relative}
+.wk span{position:absolute;bottom:-17px;left:0;right:0;text-align:center;font:10px system-ui;color:var(--mu)}
+.toast{position:fixed;right:14px;bottom:14px;background:#1b2430;color:#fff;padding:12px 16px;border-radius:8px;max-width:300px;display:none;font-family:system-ui,sans-serif;font-size:14px;z-index:9}
+.empty{color:var(--mu);font-style:italic}
+</style></head><body>
+<header><h1>SmartDo</h1>
+<label style="color:#fff">Active user model
+<select id="user"><option value="planner">Maya – Structured Planner</option><option value="flex">Alex – Flexible Flow</option></select></label></header>
+<main>
+<div>
+<section><h2 id="formTitle">Add a task</h2>
+<form id="f"><input type="hidden" id="fid">
+<label class="w">Task<input id="ft" required maxlength="80" placeholder="e.g. Finish Chapter 3 report"></label>
+<label><span id="dueL">Deadline</span><input id="fd" type="datetime-local"></label>
+<label>Estimated minutes<input id="fm" type="number" min="5" max="480" placeholder="30"></label>
+<label>Importance<select id="fi"><option value="high">High</option><option value="normal" selected>Normal</option><option value="low">Low</option></select></label>
+<div style="display:flex;gap:6px;align-items:end"><button class="p" id="fs">Add task</button><button type="button" id="fc" hidden>Cancel edit</button></div>
+</form></section>
+<section><h2>Pending <span id="pc" class="tag"></span></h2><div id="pend"></div>
+<h2 style="margin-top:18px">Completed <span id="dc" class="tag"></span></h2><div id="done"></div>
+<div class="bar"><i id="pb"></i></div><div class="meta" id="pt"></div></section>
+</div>
+<div>
+<section id="profile"></section>
+<section><h2>Assistant suggestions</h2>
+<div id="availBox" hidden><label>Time you have free now (minutes)<input id="avail" type="number" min="5" max="480" value="30"></label></div>
+<div id="sugs"></div>
+<div class="meta">You decide: accept, modify, or reject. Nothing changes until you choose.</div></section>
+<section><h2>Summary report</h2><div id="rep"></div></section>
+<section><h2>Settings &amp; your control</h2>
+<label>Reminder frequency<select id="rf"><option value="0">Off</option><option value="15">Every 15 min</option><option value="30">Every 30 min</option><option value="60">Every hour</option><option value="120">Every 2 hours</option></select></label>
+<h3>Your decisions on suggestions</h3><div id="log" class="meta"></div>
+<div style="margin-top:10px;display:flex;gap:6px;flex-wrap:wrap"><button id="seed">Load sample tasks</button><button id="reset" class="no">Reset this user</button></div></section>
+</div></main>
+<div class="toast" id="toast"></div>
+<script>
+const $=s=>document.querySelector(s),H=3600000,D=24*H;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const PROF={
+ planner:{n:'Maya – Structured Planner',d:'<b>Goal:</b> never miss a deadline. <b>Habits:</b> plans ahead, works by due date. <b>Difficulty:</b> overload when deadlines pile up. <b>Assistance:</b> deadline-sorted list, frequent reminders, priority and workload suggestions, weekly report.',rf:30},
+ flex:{n:'Alex – Flexible Flow',d:'<b>Goal:</b> make progress without pressure. <b>Habits:</b> works in bursts, depends on mood and free time. <b>Difficulty:</b> deadlines and nagging feel stressful. <b>Assistance:</b> "what fits now" suggestions by free time and time of day, reminders off by default, gentle summary.',rf:0}};
+let user='planner',S;
+try{user=localStorage.getItem('smartdo_user')||'planner'}catch(e){}
+function load(){let r=null;try{r=JSON.parse(localStorage.getItem('smartdo_'+user))}catch(e){}
+ S=r||{tasks:[],log:{a:0,r:0,m:0},dis:[],rf:PROF[user].rf,last:0}}
+function save(){try{localStorage.setItem('smartdo_'+user,JSON.stringify(S));localStorage.setItem('smartdo_user',user)}catch(e){}}
+const fmt=ms=>new Date(ms).toLocaleString([],{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'});
+const isoLocal=ms=>new Date(ms-new Date().getTimezoneOffset()*60000).toISOString().slice(0,16);
+const sameDay=(a,b)=>new Date(a).toDateString()===new Date(b).toDateString();
+const rel=ms=>{const d=ms-Date.now();return d<0?'overdue by '+Math.ceil(-d/H)+'h':'due in '+Math.max(1,Math.round(d/H))+'h'};
+const rank={high:0,normal:1,low:2};
+
+/* ---- tasks ---- */
+$('#f').onsubmit=e=>{e.preventDefault();const id=$('#fid').value,v=$('#fd').value;
+ if(user==='planner'&&!v){alert('Maya\'s planner needs a deadline for every task.');return}
+ const due=v?new Date(v).getTime():null,m=+$('#fm').value||null;
+ const f={title:$('#ft').value.trim(),due,mins:m,imp:$('#fi').value};
+ if(id){const t=S.tasks.find(x=>x.id==id);if(due&&t.due&&due>t.due)t.moved=(t.moved||0)+1;Object.assign(t,f)}
+ else S.tasks.push({id:Date.now(),...f,done:false,doneAt:null,created:Date.now(),moved:0});
+ endEdit();save();render()};
+function startEdit(id){const t=S.tasks.find(x=>x.id==id);$('#fid').value=id;$('#ft').value=t.title;$('#fd').value=t.due?isoLocal(t.due):'';$('#fm').value=t.mins||'';$('#fi').value=t.imp;
+ $('#formTitle').textContent='Edit task';$('#fs').textContent='Save changes';$('#fc').hidden=false;$('#ft').focus();scrollTo({top:0,behavior:'smooth'})}
+function endEdit(){$('#f').reset();$('#fid').value='';$('#formTitle').textContent='Add a task';$('#fs').textContent='Add task';$('#fc').hidden=true}
+$('#fc').onclick=endEdit;
+function toggle(id){const t=S.tasks.find(x=>x.id==id);t.done=!t.done;t.doneAt=t.done?Date.now():null;save();render()}
+function del(id){if(confirm('Delete this task?')){S.tasks=S.tasks.filter(x=>x.id!=id);save();render()}}
+
+/* ---- user-model-driven suggestions (rules based) ---- */
+function suggestions(){const now=Date.now(),pend=S.tasks.filter(t=>!t.done),out=[];
+ if(user==='planner'){
+  const soon=pend.filter(t=>t.due&&t.due-now<D&&!t.pin).sort((a,b)=>a.due-b.due)[0];
+  if(soon)out.push({k:'prio',id:soon.id,text:`Prioritize "${soon.title}"`,why:`It is ${rel(soon.due)} (${fmt(soon.due)}). Accepting pins it to the top as High priority.`});
+  const today=pend.filter(t=>t.due&&sameDay(t.due,now));
+  if(today.length>3){const l=today.slice().sort((a,b)=>rank[b.imp]-rank[a.imp]||b.due-a.due)[0];
+   out.push({k:'move',id:l.id,text:`Move "${l.title}" to tomorrow`,why:`${today.length} tasks are due today. This is the least important one. Accepting shifts its deadline by 24 hours.`})}
+ }else{
+  const av=+$('#avail').value||30,h=new Date().getHours(),part=h<12?'morning':h<18?'afternoon':'evening';
+  const c=pend.filter(t=>!t.focus&&(t.mins||30)<=av).sort((a,b)=>{
+   if(part==='morning')return rank[a.imp]-rank[b.imp]||(b.mins||30)-(a.mins||30);
+   if(part==='evening')return (a.mins||30)-(b.mins||30)||rank[b.imp]-rank[a.imp];
+   return rank[a.imp]-rank[b.imp]||(a.mins||30)-(b.mins||30)});
+  c.slice(0,2).forEach(t=>out.push({k:'do',id:t.id,text:`Try "${t.title}" (${t.mins||30} min)`,why:`You have ${av} min free and it is ${part}. ${part==='morning'?'Mornings suit bigger, important tasks.':part==='evening'?'Evenings suit short, light tasks.':'A balanced pick for the afternoon.'} Accepting marks it as your Focus task.`}))}
+ return out.filter(s=>!S.dis.includes(s.k+s.id+new Date().toDateString()))}
+function sugAct(k,id,act){const t=S.tasks.find(x=>x.id==id);
+ S.dis.push(k+id+new Date().toDateString());
+ if(act==='a'){S.log.a++;if(k==='prio'){t.pin=true;t.imp='high'}if(k==='move'){t.due+=D;t.moved=(t.moved||0)+1}if(k==='do')t.focus=true}
+ if(act==='r')S.log.r++;
+ if(act==='m'){S.log.m++;startEdit(id)}
+ save();render()}
+
+/* ---- render ---- */
+function taskHTML(t){const late=!t.done&&t.due&&t.due<Date.now();
+ return `<div class="task ${t.done?'done':''}"><input type="checkbox" ${t.done?'checked':''} onchange="toggle(${t.id})" aria-label="Mark ${esc(t.title)} complete">
+ <div class="b"><div class="t">${esc(t.title)}</div><div class="meta">${t.due?fmt(t.due)+' · ':''}${t.mins?t.mins+' min · ':''}${t.imp} importance</div>
+ ${t.pin?'<span class="tag">Pinned</span>':''}${t.focus?'<span class="tag">Focus</span>':''}${late?'<span class="tag red">Overdue</span>':''}${t.moved>=2?'<span class="tag red">Postponed '+t.moved+'×</span>':''}</div>
+ <div class="acts"><button onclick="startEdit(${t.id})" aria-label="Edit">Edit</button><button class="no" onclick="del(${t.id})" aria-label="Delete">Delete</button></div></div>`}
+function render(){const T=S.tasks;let p=T.filter(t=>!t.done),d=T.filter(t=>t.done);
+ p.sort(user==='planner'?(a,b)=>(!!b.pin-!!a.pin)||(a.due||9e15)-(b.due||9e15):(a,b)=>(!!b.focus-!!a.focus)||a.created-b.created);
+ d.sort((a,b)=>b.doneAt-a.doneAt);
+ $('#pend').innerHTML=p.map(taskHTML).join('')||'<div class="empty">No pending tasks. Add one above.</div>';
+ $('#done').innerHTML=d.map(taskHTML).join('')||'<div class="empty">Nothing completed yet.</div>';
+ $('#pc').textContent=p.length;$('#dc').textContent=d.length;
+ const pct=T.length?Math.round(d.length/T.length*100):0;$('#pb').style.width=pct+'%';$('#pt').textContent=`${d.length} of ${T.length} tasks done (${pct}%)`;
+ $('#profile').innerHTML=`<h2>${PROF[user].n}</h2><div style="font-size:14px">${PROF[user].d}</div>`;
+ $('#availBox').hidden=user!=='flex';$('#dueL').textContent=user==='planner'?'Deadline (required)':'Deadline (optional)';
+ const s=suggestions();
+ $('#sugs').innerHTML=s.map(x=>`<div class="sug"><b>${esc(x.text)}</b><div class="meta" style="margin-top:3px">Why: ${esc(x.why)}</div><div class="acts"><button class="ok" onclick="sugAct('${x.k}',${x.id},'a')">Accept</button><button onclick="sugAct('${x.k}',${x.id},'m')">Modify</button><button class="no" onclick="sugAct('${x.k}',${x.id},'r')">Reject</button></div></div>`).join('')||'<div class="empty">No suggestions right now. You are on track.</div>';
+ $('#rf').value=S.rf;$('#log').textContent=`Accepted ${S.log.a} · Modified ${S.log.m} · Rejected ${S.log.r}`;
+ document.body.className=user;report()}
+
+/* ---- reports ---- */
+function report(){const now=Date.now(),T=S.tasks,dn=T.filter(t=>t.done&&sameDay(t.doneAt,now)),pend=T.filter(t=>!t.done);
+ const mins=dn.reduce((a,t)=>a+(t.mins||0),0);
+ let h=`<h3>Today</h3><div>Completed <b>${dn.length}</b> task(s)${mins?` (about ${mins} min of work)`:''}. <b>${pend.length}</b> still pending.</div>`;
+ h+=dn.length?'<ul>'+dn.map(t=>'<li>'+esc(t.title)+'</li>').join('')+'</ul>':'<div class="empty">No completed tasks today yet.</div>';
+ if(user==='planner'){
+  const od=pend.filter(t=>t.due&&t.due<now),rp=pend.filter(t=>t.moved>=2),days=[];
+  for(let i=6;i>=0;i--){const x=new Date(now-i*D);days.push([x.toLocaleDateString([],{weekday:'short'}).slice(0,2),T.filter(t=>t.done&&sameDay(t.doneAt,x)).length])}
+  const mx=Math.max(1,...days.map(d=>d[1]));
+  h+=`<h3>Last 7 days (completed per day)</h3><div class="wk" style="margin-bottom:22px">${days.map(d=>`<div style="height:${d[1]/mx*100}%"><span>${d[0]} ${d[1]}</span></div>`).join('')}</div>`;
+  h+=`<h3>Needs attention</h3>${od.length?'<div>Overdue: '+od.map(t=>esc(t.title)).join(', ')+'</div>':'<div>No overdue tasks.</div>'}${rp.length?'<div>Repeatedly postponed: '+rp.map(t=>esc(t.title)).join(', ')+'</div>':''}`;
+ }else{
+  const b={Morning:0,Afternoon:0,Evening:0};T.filter(t=>t.done).forEach(t=>{const x=new Date(t.doneAt).getHours();b[x<12?'Morning':x<18?'Afternoon':'Evening']++});
+  const best=Object.entries(b).sort((a,c)=>c[1]-a[1])[0];
+  h+=`<h3>Your rhythm</h3><div>${best[1]?`You finish most tasks in the <b>${best[0].toLowerCase()}</b>. `:'Complete a few tasks and your rhythm will show here. '}Any progress counts. No pressure.</div>`}
+ $('#rep').innerHTML=h}
+
+/* ---- reminders, settings ---- */
+function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';setTimeout(()=>t.style.display='none',7000)}
+setInterval(()=>{if(!S.rf||Date.now()-S.last<S.rf*60000)return;S.last=Date.now();save();
+ const p=S.tasks.filter(t=>!t.done);
+ if(user==='planner'){const n=p.filter(t=>t.due&&t.due-Date.now()<D);if(n.length)toast(`Reminder: ${n.length} task(s) due within 24h. Next: ${n.sort((a,b)=>a.due-b.due)[0].title}`)}
+ else if(p.length)toast(`Gentle check-in: ${p.length} task(s) waiting. Do one only if you feel like it.`)},30000);
+$('#rf').onchange=e=>{S.rf=+e.target.value;S.last=0;save();toast(S.rf?`Reminders set to every ${S.rf} min.`:'Reminders turned off.')};
+$('#avail').oninput=render;
+$('#user').onchange=e=>{user=e.target.value;load();endEdit();render()};
+$('#reset').onclick=()=>{if(confirm('Delete all data for this user?')){S={tasks:[],log:{a:0,r:0,m:0},dis:[],rf:PROF[user].rf,last:0};save();render()}};
+$('#seed').onclick=()=>{const n=Date.now(),a=(t,h,m,i)=>S.tasks.push({id:n+S.tasks.length,title:t,due:h==null?null:n+h*H,mins:m,imp:i,done:false,doneAt:null,created:n,moved:0});
+ if(user==='planner'){a('Submit Chapter 3 report',5,90,'high');a('Math quiz review',20,60,'high');a('Group meeting prep',3,30,'normal');a('Read Chapter 5',4,45,'low');a('Update project log',2,15,'low')}
+ else{a('Sketch logo ideas',null,60,'high');a('Reply to emails',null,15,'low');a('Tidy workspace',null,10,'low');a('Draft blog post',null,90,'normal');a('Plan weekend trip',null,30,'normal')}
+ save();render()};
+$('#user').value=user;load();render();
+</script></body></html>
